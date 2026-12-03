@@ -1,0 +1,10 @@
+{
+ "levels": {
+  "jalan": {
+   "level": 5,
+   "name": "dorongan-120N",
+   "success_rate": 0.87
+  }
+ },
+ "timesteps": 1531904
+}

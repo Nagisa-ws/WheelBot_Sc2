@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+**/validation/_mesh_cache/*.obj
+**/tb_logs/
+**/checkpoints/
+**/eval_model.zip
+.DS_Store

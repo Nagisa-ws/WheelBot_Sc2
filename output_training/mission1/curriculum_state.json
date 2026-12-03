@@ -1,0 +1,157 @@
+{
+ "tracks": {
+  "jalan": {
+   "level": 5,
+   "level_name": "dorongan-120N",
+   "success_rate": 0.85,
+   "n_window": 100,
+   "n_levels": 6,
+   "passed_levels": [
+    {
+     "level": 0,
+     "name": "seimbang",
+     "success_rate": 0.8,
+     "timesteps": 516096,
+     "cfg": {
+      "name": "seimbang",
+      "p_stand": 1.0
+     }
+    },
+    {
+     "level": 1,
+     "name": "maju-mundur",
+     "success_rate": 0.8,
+     "timesteps": 618496,
+     "cfg": {
+      "name": "maju-mundur",
+      "p_stand": 0.2,
+      "v_fwd": 0.6,
+      "p_back": 0.3,
+      "v_back": 0.4
+     }
+    },
+    {
+     "level": 2,
+     "name": "belok",
+     "success_rate": 0.8,
+     "timesteps": 692224,
+     "cfg": {
+      "name": "belok",
+      "p_stand": 0.2,
+      "v_fwd": 0.7,
+      "p_back": 0.25,
+      "v_back": 0.5,
+      "p_turn": 0.6,
+      "w_max": 1.0
+     }
+    },
+    {
+     "level": 3,
+     "name": "dorongan-40N",
+     "success_rate": 0.9696969696969697,
+     "timesteps": 729088,
+     "cfg": {
+      "name": "dorongan-40N",
+      "p_stand": 0.3,
+      "v_fwd": 0.7,
+      "p_back": 0.25,
+      "v_back": 0.5,
+      "p_turn": 0.6,
+      "w_max": 1.0,
+      "push_min": 10,
+      "push_max": 40,
+      "p_push": 0.7
+     }
+    },
+    {
+     "level": 4,
+     "name": "dorongan-80N",
+     "success_rate": 0.8656716417910447,
+     "timesteps": 765952,
+     "cfg": {
+      "name": "dorongan-80N",
+      "p_stand": 0.3,
+      "v_fwd": 0.7,
+      "p_back": 0.25,
+      "v_back": 0.5,
+      "p_turn": 0.6,
+      "w_max": 1.0,
+      "push_min": 20,
+      "push_max": 80,
+      "p_push": 0.7
+     }
+    },
+    {
+     "level": 5,
+     "name": "dorongan-120N",
+     "success_rate": 0.85,
+     "timesteps": 2093840,
+     "cfg": {
+      "name": "dorongan-120N",
+      "p_stand": 0.3,
+      "v_fwd": 0.7,
+      "p_back": 0.25,
+      "v_back": 0.5,
+      "p_turn": 0.6,
+      "w_max": 1.0,
+      "push_min": 30,
+      "push_max": 120,
+      "p_push": 0.7
+     }
+    }
+   ]
+  }
+ },
+ "best": {
+  "key": [
+   5,
+   0.87
+  ]
+ },
+ "level_log": [
+  {
+   "timesteps": 0,
+   "track": "jalan",
+   "level": 0,
+   "name": "seimbang"
+  },
+  {
+   "timesteps": 516096,
+   "track": "jalan",
+   "level": 1,
+   "name": "maju-mundur",
+   "prev_success": 0.8
+  },
+  {
+   "timesteps": 618496,
+   "track": "jalan",
+   "level": 2,
+   "name": "belok",
+   "prev_success": 0.8
+  },
+  {
+   "timesteps": 692224,
+   "track": "jalan",
+   "level": 3,
+   "name": "dorongan-40N",
+   "prev_success": 0.8
+  },
+  {
+   "timesteps": 729088,
+   "track": "jalan",
+   "level": 4,
+   "name": "dorongan-80N",
+   "prev_success": 0.9696969696969697
+  },
+  {
+   "timesteps": 765952,
+   "track": "jalan",
+   "level": 5,
+   "name": "dorongan-120N",
+   "prev_success": 0.8656716417910447
+  }
+ ],
+ "episodes": 7212,
+ "timesteps": 2093840,
+ "wall_minutes": 24.000077390670775
+}

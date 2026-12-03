@@ -1,0 +1,249 @@
+{
+ "env": {
+  "model": {
+   "mass": {
+    "body": 4.34,
+    "arm_with_motor": 3.04,
+    "wheel": 3.5
+   },
+   "payload": {
+    "mass": 2.0,
+    "height": 0.85,
+    "x": 0.0
+   }
+  },
+  "sim": {
+   "timestep": 0.002,
+   "control_hz": 50,
+   "max_episode_s": 10.0
+  },
+  "motor": {
+   "stall_torque": 10.0,
+   "no_load_speed": 21.99,
+   "corner_speed": 0.0,
+   "rated_torque": 2.0,
+   "torque_constant": 1.3,
+   "torque_speed_curve": true,
+   "latency_substeps": [
+    0,
+    4
+   ]
+  },
+  "sensor_noise": {
+   "up_vector": 0.01,
+   "gyro": 0.03,
+   "arm_pos": 0.003,
+   "arm_vel": 0.05,
+   "wheel_vel": 0.05,
+   "yaw": 0.01
+  },
+  "domain_randomization": {
+   "enabled": true,
+   "tyre_friction": [
+    1.6,
+    1.6
+   ],
+   "payload_height": [
+    0.75,
+    1.05
+   ],
+   "body_mass_scale": [
+    0.95,
+    1.05
+   ],
+   "motor_gain": [
+    0.92,
+    1.08
+   ],
+   "joint_damping_scale": [
+    0.5,
+    2.0
+   ]
+  },
+  "init": {
+   "arm_deg": 24.8,
+   "arm_jitter_deg": 8.0
+  },
+  "push": {
+   "enabled": true,
+   "point_height": 0.45,
+   "duration": [
+    0.1,
+    0.2
+   ],
+   "lateral_fraction": 0.15,
+   "max_events": 2,
+   "t_first": 1.5,
+   "t_margin_end": 3.0,
+   "p_lateral": 0.25,
+   "lateral_scale": 0.6
+  },
+  "reward": {
+   "w_upright": 0.6,
+   "w_still": 1.0,
+   "sigma_v": 0.2,
+   "pen_speed_err": 0.6,
+   "w_heading": 1.0,
+   "pen_pitch_rate": 0.02,
+   "pen_arm": 0.0,
+   "pen_action": 0.01,
+   "pen_action_rate": 0.05,
+   "pen_over_rated": 0.05,
+   "pen_body_contact": 0.2,
+   "w_alive": 0.0,
+   "fall_penalty": 20.0,
+   "gate_tilt_deg": 20.0
+  },
+  "termination": {
+   "fall_tilt_deg": 65.0,
+   "y_limit": 1.0
+  },
+  "success": {
+   "window_s": 1.5,
+   "tilt_deg": 8.0,
+   "speed": 0.3
+  },
+  "scene": {
+   "n_stairs": 12
+  },
+  "task": {
+   "cmd_period": [
+    2.0,
+    4.0
+   ],
+   "cmd_accel": 1.0,
+   "cmd_yaw_accel": 3.0,
+   "w_alive": 0.2,
+   "ok_speed_err": 0.2,
+   "ok_yaw_err": 0.25
+  },
+  "curriculum": {
+   "advance_success_rate": 0.8,
+   "tracks": {
+    "jalan": {
+     "levels": [
+      {
+       "name": "seimbang",
+       "p_stand": 1.0
+      },
+      {
+       "name": "maju-mundur",
+       "p_stand": 0.2,
+       "v_fwd": 0.6,
+       "p_back": 0.3,
+       "v_back": 0.4
+      },
+      {
+       "name": "belok",
+       "p_stand": 0.2,
+       "v_fwd": 0.7,
+       "p_back": 0.25,
+       "v_back": 0.5,
+       "p_turn": 0.6,
+       "w_max": 1.0
+      },
+      {
+       "name": "dorongan-40N",
+       "p_stand": 0.3,
+       "v_fwd": 0.7,
+       "p_back": 0.25,
+       "v_back": 0.5,
+       "p_turn": 0.6,
+       "w_max": 1.0,
+       "push_min": 10,
+       "push_max": 40,
+       "p_push": 0.7
+      },
+      {
+       "name": "dorongan-80N",
+       "p_stand": 0.3,
+       "v_fwd": 0.7,
+       "p_back": 0.25,
+       "v_back": 0.5,
+       "p_turn": 0.6,
+       "w_max": 1.0,
+       "push_min": 20,
+       "push_max": 80,
+       "p_push": 0.7
+      },
+      {
+       "name": "dorongan-120N",
+       "p_stand": 0.3,
+       "v_fwd": 0.7,
+       "p_back": 0.25,
+       "v_back": 0.5,
+       "p_turn": 0.6,
+       "w_max": 1.0,
+       "push_min": 30,
+       "push_max": 120,
+       "p_push": 0.7
+      }
+     ]
+    }
+   }
+  }
+ },
+ "ppo": {
+  "runtime": {
+   "torch_num_threads": 1,
+   "device": "cpu",
+   "progress_print_interval_sec": 30
+  },
+  "run": {
+   "timesteps": 4000000,
+   "n_envs": 8,
+   "vec_env": "subproc",
+   "seed": 1,
+   "ckpt_freq": 500000
+  },
+  "ppo": {
+   "n_steps": 512,
+   "batch_size": 512,
+   "n_epochs": 6,
+   "learning_rate": 0.0003,
+   "lr_schedule": "constant",
+   "gamma": 0.99,
+   "gae_lambda": 0.95,
+   "clip_range": 0.2,
+   "ent_coef": 0.002,
+   "vf_coef": 0.5,
+   "max_grad_norm": 0.5,
+   "target_kl": 0.03,
+   "net_arch": [
+    256,
+    128
+   ],
+   "activation_fn": "elu",
+   "log_std_init": -0.7
+  },
+  "normalization": {
+   "norm_reward": true,
+   "clip_reward": 10.0
+  },
+  "transfer": {
+   "enabled": false
+  },
+  "curriculum": {
+   "enabled": true,
+   "window_episodes": 100,
+   "min_episodes": 60
+  }
+ },
+ "args": {
+  "timesteps": null,
+  "n_envs": null,
+  "seed": null,
+  "device": null,
+  "out": "/home/claude/wb/out_v5/tahap1",
+  "init_from": null,
+  "resume": false,
+  "start_levels": null,
+  "vec_env": null,
+  "log_std": null,
+  "max_minutes": 24.0,
+  "payload_height": null,
+  "mu": null
+ },
+ "n_envs": 8,
+ "total_timesteps": 4000000
+}

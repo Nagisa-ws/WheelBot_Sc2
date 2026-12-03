@@ -1,0 +1,58 @@
+# Mission 1: seimbang dan jalan di lantai datar (berdiri, maju, mundur, belok, tahan dorongan).
+# Menimpa shared/env_defaults.yaml.
+
+sim:
+  max_episode_s: 10.0
+
+task:
+  cmd_period: [2.0, 4.0]     # perintah (v_ref, w_ref) acak diganti tiap sekian detik
+  cmd_accel: 1.0             # m/s^2: perintah kecepatan berubah halus
+  cmd_yaw_accel: 3.0         # rad/s^2
+  w_alive: 0.2
+  ok_speed_err: 0.20         # sukses bila rata-rata |v - v_ref| < 0.20 m/s ...
+  ok_yaw_err: 0.25           # ... dan rata-rata galat arah hadap < 0.25 rad, tanpa jatuh
+
+push:
+  enabled: true
+  max_events: 2
+  t_first: 1.5               # dorongan paling awal (s)
+  t_margin_end: 3.0          # 3 s terakhir bebas dorongan (robot harus kembali tenang)
+  duration: [0.10, 0.20]     # lama dorongan (s)
+  p_lateral: 0.25            # peluang dorongan datang dari samping (sisanya depan/belakang)
+  lateral_scale: 0.6         # dorongan samping = 0.6 x besar gaya level
+
+domain_randomization:
+  payload_height: [0.75, 1.05]   # tinggi massa tambahan diacak supaya policy tetap seimbang bila massanya digeser
+
+reward:
+  w_upright: 0.6
+  w_still: 1.0               # pelacakan kecepatan v_ref
+  w_heading: 1.0             # pelacakan arah hadap (integral w_ref)
+  sigma_v: 0.20
+  pen_speed_err: 0.6         # penalti linear |v - v_ref|: mundur dan berhenti harus benar-benar diikuti
+  pen_arm: 0.0               # arm bebas bergerak
+  pen_body_contact: 0.2
+  fall_penalty: 20.0
+
+termination:
+  fall_tilt_deg: 65.0
+  y_limit: 1.0
+
+success:
+  window_s: 1.5              # dengan dorongan: 1,5 s terakhir harus tenang lagi
+  tilt_deg: 8.0
+  speed: 0.30
+
+curriculum:
+  advance_success_rate: 0.80   # naik level bila success rate >= 80 %
+  tracks:
+    jalan:
+      levels:
+        # p_stand: peluang episode berdiri diam | v_fwd / v_back: kecepatan maju / mundur maksimum (m/s)
+        # w_max: laju belok maksimum (rad/s)    | push_min / push_max: besar gaya dorong (N), p_push: peluangnya
+        - {name: seimbang,      p_stand: 1.0}
+        - {name: maju-mundur,   p_stand: 0.2, v_fwd: 0.6, p_back: 0.30, v_back: 0.4}
+        - {name: belok,         p_stand: 0.2, v_fwd: 0.7, p_back: 0.25, v_back: 0.5, p_turn: 0.6, w_max: 1.0}
+        - {name: dorongan-40N,  p_stand: 0.3, v_fwd: 0.7, p_back: 0.25, v_back: 0.5, p_turn: 0.6, w_max: 1.0, push_min: 10, push_max:  40, p_push: 0.7}
+        - {name: dorongan-80N,  p_stand: 0.3, v_fwd: 0.7, p_back: 0.25, v_back: 0.5, p_turn: 0.6, w_max: 1.0, push_min: 20, push_max:  80, p_push: 0.7}
+        - {name: dorongan-120N, p_stand: 0.3, v_fwd: 0.7, p_back: 0.25, v_back: 0.5, p_turn: 0.6, w_max: 1.0, push_min: 30, push_max: 120, p_push: 0.7}

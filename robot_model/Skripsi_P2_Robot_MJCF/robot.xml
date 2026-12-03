@@ -1,0 +1,204 @@
+<mujoco model="stair_climbing_planetary_wheel_robot">
+  <!-- Generated from Skripsi_P2_Robot.step.
+       Mechanism after Wardana et al. (2019) planetary wheel with R = 3, and Peng et al. single-wheel stair climber:
+       one motor per side drives the wheel and, through its stator reaction, the arm.
+       Units: SI (m, kg, s, rad). Masses are assumptions - replace with weighed values. -->
+  <compiler angle="radian" meshdir="." autolimits="true"/>
+  <option timestep="0.001" integrator="implicitfast" gravity="0 0 -9.81">
+    <flag multiccd="enable"/>
+  </option>
+  <size memory="200M"/>
+
+  <visual>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.6 0.6 0.6"/>
+    <global offwidth="1920" offheight="1080" azimuth="135" elevation="-15"/>
+    <quality shadowsize="8192"/>
+  </visual>
+
+  <default>
+    <equality solref="0.004 1" solimp="0.95 0.99 0.001"/>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+    </default>
+    <!-- tyre = 20 x 1.5 in: outer radius 254.0 mm (rim 197 mm), width 38.1 mm. The collision cylinder uses the
+         OUTER radius so the visible tyre rests exactly on the floor. -->
+    <default class="tyre">
+      <geom type="cylinder" quat="0.707107 0.707107 0 0" contype="1" conaffinity="1" condim="3" friction="1.0 0.005 0.0001"
+            solref="0.004 1" mass="0" group="3" rgba="0.1 0.1 0.1 0.4"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.75 0.85 0.95" rgb2="1 1 1" width="512" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" width="512" height="512" rgb1="0.82 0.84 0.86" rgb2="0.74 0.76 0.78"/>
+    <material name="floor" texture="grid" texrepeat="8 8" reflectance="0"/>
+    <material name="step" rgba="0.55 0.45 0.38 1"/>
+    <material name="mat_body" rgba="0.30 0.32 0.36 1"/>
+    <material name="mat_base" rgba="0.68 0.70 0.74 1"/>
+    <material name="mat_arm" rgba="0.20 0.47 0.84 1"/>
+    <material name="mat_stator" rgba="0.95 0.58 0.15 1"/>
+    <material name="mat_rotor" rgba="0.86 0.22 0.27 1"/>
+    <material name="mat_wheel" rgba="0.18 0.62 0.36 1"/>
+    <material name="mat_encoder" rgba="0.58 0.38 0.82 1"/>
+    <material name="mat_limiterup" rgba="0.96 0.80 0.22 1"/>
+    <material name="mat_limiterdown" rgba="0.80 0.62 0.10 1"/>
+    <mesh name="body_upper" file="meshes/body_upper.stl" inertia="exact"/>
+    <mesh name="base_lower" file="meshes/base_lower.stl" inertia="exact"/>
+    <mesh name="arm_R" file="meshes/arm_R.stl" inertia="exact"/>
+    <mesh name="stator_R" file="meshes/stator_R.stl" inertia="exact"/>
+    <mesh name="rotor_R" file="meshes/rotor_R.stl" inertia="exact"/>
+    <mesh name="wheel_R" file="meshes/wheel_R.stl" inertia="exact"/>
+    <mesh name="encoder_R" file="meshes/encoder_R.stl" inertia="exact"/>
+    <mesh name="limiterup_R" file="meshes/limiterup_R.stl" inertia="exact"/>
+    <mesh name="limiterdown_R" file="meshes/limiterdown_R.stl" inertia="exact"/>
+    <mesh name="arm_L" file="meshes/arm_L.stl" inertia="exact"/>
+    <mesh name="stator_L" file="meshes/stator_L.stl" inertia="exact"/>
+    <mesh name="rotor_L" file="meshes/rotor_L.stl" inertia="exact"/>
+    <mesh name="wheel_L" file="meshes/wheel_L.stl" inertia="exact"/>
+    <mesh name="encoder_L" file="meshes/encoder_L.stl" inertia="exact"/>
+    <mesh name="limiterup_L" file="meshes/limiterup_L.stl" inertia="exact"/>
+    <mesh name="limiterdown_L" file="meshes/limiterdown_L.stl" inertia="exact"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" directional="true" diffuse="0.6 0.6 0.6"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="floor"/>
+    <!-- 120 mm test step, as in Wardana et al. (2019); move/remove as needed -->
+    <geom name="step" type="box" pos="0.85 0 0.06" size="0.25 0.8 0.06" material="step"/>
+    <camera name="side" pos="0.35 -2.2 0.55" xyaxes="1 0 0 0 0.25 1" mode="trackcom"/>
+
+    <body name="base" pos="0 0 0.103775">
+      <freejoint name="root"/>
+      <geom name="body_upper" type="mesh" mesh="body_upper" material="mat_body" class="visual" mass="3.61667"/>
+      <geom name="base_lower" type="mesh" mesh="base_lower" material="mat_base" class="visual" mass="2.01751"/>
+      <site name="imu" pos="0 0 0.3" size="0.01" rgba="1 0 0 1"/>
+
+      <!-- ===================== right side (R) ===================== -->
+      <body name="arm_R" pos="0 0.322 0">
+        <joint name="arm_R" type="hinge" axis="0 1 0" range="-2.1958 1.3180" damping="0.01"/>
+        <geom name="arm_R" type="mesh" mesh="arm_R" material="mat_arm" class="visual" mass="1.03168"/>
+        <site name="limiter_pin_arm_R" pos="0.0424939 0 0.0905222" size="0.004" rgba="1 1 0 1"/>
+        <body name="stator_R" pos="0.0714589 0 0.152225">
+          <joint name="stator_R" type="hinge" axis="0 1 0" damping="0.001"/>
+          <geom name="stator_R" type="mesh" mesh="stator_R" material="mat_stator" class="visual" mass="1.11193"/>
+          <body name="rotor_R" pos="0 0 0">
+            <joint name="motor_R" type="hinge" axis="0 1 0" damping="0.002" armature="0.00188"/>
+            <geom name="rotor_R" type="mesh" mesh="rotor_R" material="mat_rotor" class="visual" mass="0.74807"/>
+          </body>
+        </body>
+        <body name="wheel_R" pos="-0.0705094 0 0.152225">
+          <joint name="wheel_R" type="hinge" axis="0 1 0" damping="0.001"/>
+          <geom name="wheel_R" type="mesh" mesh="wheel_R" material="mat_wheel" class="visual" mass="3.52095"/>
+          <geom name="tyre_R" class="tyre" size="0.2540 0.01905"/>
+        </body>
+      </body>
+      <body name="encoder_R" pos="5.68434e-16 0.322 0.0614124">
+        <joint name="encoder_R" type="hinge" axis="0 1 0" damping="0.0001"/>
+        <geom name="encoder_R" type="mesh" mesh="encoder_R" material="mat_encoder" class="visual" mass="0.00847"/>
+      </body>
+      <body name="limiterup_R" pos="4.54747e-16 0.322 0.15">
+        <joint name="limiterup_R" type="hinge" axis="0 1 0" damping="0.001"/>
+        <geom name="limiterup_R" type="mesh" mesh="limiterup_R" material="mat_limiterup" class="visual" mass="0.01840"/>
+        <body name="limiterdown_R" pos="0 0 0">
+          <!-- the rod slides through the limiterup pin; its length sets the arm swing limit -->
+          <joint name="limiter_slide_R" type="slide" axis="0.581326 0 -0.813671" range="-0.05310 0.12197" damping="0.5"/>
+          <geom name="limiterdown_R" type="mesh" mesh="limiterdown_R" material="mat_limiterdown" class="visual" mass="0.08520"/>
+          <site name="limiter_pin_rod_R" pos="0.0424939 0 -0.0594778" size="0.004" rgba="1 0.5 0 1"/>
+        </body>
+      </body>
+      <!-- ===================== left side (L) ===================== -->
+      <body name="arm_L" pos="7.10543e-16 -0.322 0">
+        <joint name="arm_L" type="hinge" axis="0 1 0" range="-2.2473 1.2664" damping="0.01"/>
+        <geom name="arm_L" type="mesh" mesh="arm_L" material="mat_arm" class="visual" mass="1.03168"/>
+        <site name="limiter_pin_arm_L" pos="0.0471008 0 0.0882129" size="0.004" rgba="1 1 0 1"/>
+        <body name="stator_L" pos="0.0792062 0 0.148341">
+          <joint name="stator_L" type="hinge" axis="0 1 0" damping="0.001"/>
+          <geom name="stator_L" type="mesh" mesh="stator_L" material="mat_stator" class="visual" mass="1.11193"/>
+          <body name="rotor_L" pos="0 0 0">
+            <joint name="motor_L" type="hinge" axis="0 1 0" damping="0.002" armature="0.00188"/>
+            <geom name="rotor_L" type="mesh" mesh="rotor_L" material="mat_rotor" class="visual" mass="0.74807"/>
+          </body>
+        </body>
+        <body name="wheel_L" pos="-0.0625736 0 0.155655">
+          <joint name="wheel_L" type="hinge" axis="0 1 0" damping="0.001"/>
+          <geom name="wheel_L" type="mesh" mesh="wheel_L" material="mat_wheel" class="visual" mass="3.52097"/>
+          <geom name="tyre_L" class="tyre" size="0.2540 0.01905"/>
+        </body>
+      </body>
+      <body name="encoder_L" pos="5.68434e-16 -0.322 0.0614124">
+        <joint name="encoder_L" type="hinge" axis="0 1 0" damping="0.0001"/>
+        <geom name="encoder_L" type="mesh" mesh="encoder_L" material="mat_encoder" class="visual" mass="0.00847"/>
+      </body>
+      <body name="limiterup_L" pos="2.44427e-15 -0.322 0.15">
+        <joint name="limiterup_L" type="hinge" axis="0 1 0" damping="0.001"/>
+        <geom name="limiterup_L" type="mesh" mesh="limiterup_L" material="mat_limiterup" class="visual" mass="0.01840"/>
+        <body name="limiterdown_L" pos="0 0 0">
+          <!-- the rod slides through the limiterup pin; its length sets the arm swing limit -->
+          <joint name="limiter_slide_L" type="slide" axis="0.606246 0 -0.795277" range="-0.05769 0.11737" damping="0.5"/>
+          <geom name="limiterdown_L" type="mesh" mesh="limiterdown_L" material="mat_limiterdown" class="visual" mass="0.08520"/>
+          <site name="limiter_pin_rod_L" pos="0.0471008 0 -0.0617871" size="0.004" rgba="1 0.5 0 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <fixed name="belt_wheel_R">
+      <joint joint="wheel_R" coef="3"/>
+      <joint joint="stator_R" coef="-1"/>
+      <joint joint="motor_R" coef="-1"/>
+    </fixed>
+    <fixed name="belt_wheel_L">
+      <joint joint="wheel_L" coef="3"/>
+      <joint joint="stator_L" coef="-1"/>
+      <joint joint="motor_L" coef="-1"/>
+    </fixed>
+  </tendon>
+
+  <equality>
+    <!-- R: closes the limiter loop (rod pin = arm pin) -->
+    <connect name="limiter_loop_R" site1="limiter_pin_rod_R" site2="limiter_pin_arm_R"/>
+    <!-- R: belt 25T (on base, axis A) - 100T (stator, axis M), carried by the arm: q_stator = -(25/100) q_arm -->
+    <joint name="belt_stator_R" joint1="stator_R" joint2="arm_R" polycoef="0 -0.25 0 0 0"/>
+    <!-- R: belt 30T (rotor) - 90T (wheel), carried by the arm: 3 q_wheel - (q_stator + q_motor) = 0 -->
+    <tendon name="belt_wheel_R" tendon1="belt_wheel_R" polycoef="0 0 0 0 0"/>
+    <!-- R: GT2 belt 100T (arm, axis A) - 30T (encoder, axis E), carried by the base: q_enc = (10/3) q_arm -->
+    <joint name="belt_encoder_R" joint1="encoder_R" joint2="arm_R" polycoef="0 3.33333 0 0 0"/>
+    <!-- L: closes the limiter loop (rod pin = arm pin) -->
+    <connect name="limiter_loop_L" site1="limiter_pin_rod_L" site2="limiter_pin_arm_L"/>
+    <!-- L: belt 25T (on base, axis A) - 100T (stator, axis M), carried by the arm: q_stator = -(25/100) q_arm -->
+    <joint name="belt_stator_L" joint1="stator_L" joint2="arm_L" polycoef="0 -0.25 0 0 0"/>
+    <!-- L: belt 30T (rotor) - 90T (wheel), carried by the arm: 3 q_wheel - (q_stator + q_motor) = 0 -->
+    <tendon name="belt_wheel_L" tendon1="belt_wheel_L" polycoef="0 0 0 0 0"/>
+    <!-- L: GT2 belt 100T (arm, axis A) - 30T (encoder, axis E), carried by the base: q_enc = (10/3) q_arm -->
+    <joint name="belt_encoder_L" joint1="encoder_L" joint2="arm_L" polycoef="0 3.33333 0 0 0"/>
+  </equality>
+
+  <actuator>
+    <!-- DDT M1502E_111: rated 2 Nm, stall >= 10 Nm. Torque acts between rotor and stator. -->
+    <motor name="motor_R" joint="motor_R" gear="1" ctrlrange="-10 10" ctrllimited="true"/>
+    <motor name="motor_L" joint="motor_L" gear="1" ctrlrange="-10 10" ctrllimited="true"/>
+  </actuator>
+
+  <sensor>
+    <framequat name="body_quat" objtype="site" objname="imu"/>
+    <gyro name="body_gyro" site="imu"/>
+    <accelerometer name="body_acc" site="imu"/>
+    <jointpos name="arm_angle_R" joint="arm_R"/>
+    <jointvel name="arm_vel_R" joint="arm_R"/>
+    <jointpos name="wheel_angle_R" joint="wheel_R"/>
+    <jointvel name="wheel_vel_R" joint="wheel_R"/>
+    <jointpos name="motor_angle_R" joint="motor_R"/>
+    <jointvel name="motor_vel_R" joint="motor_R"/>
+    <jointpos name="arm_encoder_R" joint="encoder_R"/>
+    <actuatorfrc name="motor_torque_R" actuator="motor_R"/>
+    <jointpos name="arm_angle_L" joint="arm_L"/>
+    <jointvel name="arm_vel_L" joint="arm_L"/>
+    <jointpos name="wheel_angle_L" joint="wheel_L"/>
+    <jointvel name="wheel_vel_L" joint="wheel_L"/>
+    <jointpos name="motor_angle_L" joint="motor_L"/>
+    <jointvel name="motor_vel_L" joint="motor_L"/>
+    <jointpos name="arm_encoder_L" joint="encoder_L"/>
+    <actuatorfrc name="motor_torque_L" actuator="motor_L"/>
+  </sensor>
+</mujoco>

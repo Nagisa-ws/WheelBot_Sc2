@@ -1,0 +1,121 @@
+# Mission 2, bagian PPO (tanjakan + seimbang). Menimpa shared/env_defaults.yaml. Tangga di tugas akhir: lihat tangga.yaml.
+
+sim:
+  max_episode_s: 18.0
+
+task:
+  # ---------------- tangga ----------------
+  x0_range: [0.6, 1.0]       # posisi dinding anak tangga pertama (m)
+  landing: 4.0               # panjang dataran di atas (m)
+  stop_margin: 0.45          # setelah roda melewati anak tangga terakhir sejauh ini, v_ref = 0
+  rise_min: 0.01             # m: tinggi terendah untuk episode latihan ulang
+  p_rehearse: 0.2            # peluang episode tangga memakai tinggi DI BAWAH rentang level (tidak ikut dihitung)
+  p_rsi: 0.35                # peluang episode tangga MULAI dalam pose memanjat di depan anak tangga (tidak dihitung)
+  rsi_lead: [0.3, 1.0]       # pusat massa awal = bagian ini dari jarak ke tepi anak tangga
+  rsi_arm_margin_deg: [2, 25]   # sudut arm awal = stopper + sekian derajat
+  p_single: 0.6              # peluang episode hanya satu anak tangga (sisanya acak dalam rentang n_steps level)
+  w_progress: 0.8            # hadiah maju (per m/s) selama belum sampai di atas
+  w_climb: 30.0              # hadiah tiap climb_ref meter kenaikan roda
+  climb_ref: 0.05            # m
+  pen_not_top: 2.2           # penalti per langkah selama roda belum sampai di atas: tertahan di depan anak tangga
+                             # harus SELALU rugi, juga saat hadiah pusat massa penuh
+  w_com: 1.5                 # hadiah pusat massa tepat di atas tepi anak tangga (hanya di zona tepi)
+  com_span: 0.20             # m: hadiah turun linear ke nol pada selisih sebesar ini
+  com_zone: 0.05             # m: zona mulai sedikit sebelum ban menyentuh tepi
+  pen_uneven: 0.6            # penalti selisih tinggi roda kanan-kiri (penuh pada selisih uneven_ref)
+  uneven_ref: 0.03           # m
+  pen_yaw: 0.6               # penalti simpangan arah hadap dari arah tegak lurus tangga (penuh pada yaw_ref)
+  yaw_ref: 0.3               # rad
+  w_top: 0.5                 # hadiah per langkah setelah roda di atas
+  w_arrive: 0.0              # hadiah sekali saat tiba di atas dalam keadaan seimbang (dipakai Tahap 3)
+  arrive_lead_ref: 0.20      # m
+  arrive_v_ok: 0.6           # m/s
+  pen_arrive_lead: 0.0       # setelah di atas: penalti pusat massa yang masih jauh dari poros. DIMATIKAN: dengan 1,0
+                             # (dan pen_fast 2,0) policy berhenti mencoba memanjat -- lihat README
+  pen_fast: 0.0              # penalti per m/s kecepatan di atas (perintah + fast_margin)
+  fast_margin: 0.2           # m/s
+  w_stop: 1.0                # hadiah berhenti di atas: w_stop * exp(-(v / stop_sigma)^2)
+  stop_sigma: 0.12
+  w_hold: 0.5                # hadiah per langkah selama diam seimbang di atas
+  w_fallback: 1.0            # penalti per langkah bila menggelinding turun lagi setelah sampai di atas
+  hold_s: 1.0                # lama harus DIAM seimbang di atas (setelah v_ref = 0)
+  hold_tilt_deg: 8.0
+  hold_rate: 0.8
+  hold_speed: 0.30
+  success_bonus: 300.0       # harus lebih besar dari hadiah per langkah x ~100 langkah: kalau tidak, 'hampir diam' di atas
+                             # tanpa pernah menyelesaikan 1 detik diam lebih menguntungkan daripada berhasil
+  # ---------------- tanjakan ----------------
+  x_ramp: 1.2                # m: kaki tanjakan
+  ramp_len: 2.5              # m: panjang mendatar tanjakan (lalu dataran atas)
+  transition: [0.04, 0.25]   # m: pembulatan sudut kaki/puncak tanjakan
+  goal_margin: 0.8           # m melewati ujung tanjakan = sampai
+  p_newest: 0.7              # peluang memakai sudut tanjakan TERBARU pada level itu (sisanya latihan ulang)
+  newest_span: 4.0           # derajat: separuh episode sudut terbaru diambil dari (sudut - 4, sudut]
+  p_down: 0.3                # peluang episode MENURUNI tanjakan
+  v_slope: [0.3, 0.5]        # m/s: kecepatan di tanjakan
+  min_progress: 0.6          # sukses bila sampai, atau jarak tempuh >= 60 % dari yang diperintahkan
+  # ---------------- datar (seperti Tahap 1) ----------------
+  p_arm_up: 0.3              # peluang episode datar MULAI dengan arm dekat stopper depan (pose sesudah memanjat)
+  arm_up_margin_deg: [2, 30]
+  cmd_period: [2.0, 4.0]
+  cmd_accel: 1.0
+  cmd_yaw_accel: 3.0
+  w_alive: 0.2
+  ok_speed_err: 0.20
+  ok_yaw_err: 0.25
+
+push:
+  enabled: true
+  max_events: 2
+  t_first: 1.5
+  t_margin_end: 3.0
+  duration: [0.10, 0.20]
+  p_lateral: 0.25
+  lateral_scale: 0.6
+
+reward:
+  w_upright: 0.6
+  w_still: 0.8
+  w_heading: 1.0             # jaga arah hadap tegak lurus tangga
+  sigma_v: 0.25
+  pen_speed_err: 0.5
+  pen_arm: 0.0               # arm bebas mengayun (saat memanjat arm bersandar di stopper)
+  pen_pitch_rate: 0.01
+  pen_body_contact: 0.1
+  fall_penalty: 10.0         # kecil: mencoba condong jauh (dan kadang jatuh) tidak boleh lebih rugi daripada diam
+
+termination:
+  fall_tilt_deg: 75.0        # memanjat 12-15 cm butuh badan condong 45-55 derajat
+  y_limit: 1.0
+
+success:
+  window_s: 1.5
+  tilt_deg: 8.0
+  speed: 0.30
+
+curriculum:
+  advance_success_rate: 0.80   # satu jalur naik level bila success rate-nya >= 80 %
+  tracks:                      # share = porsi episode; urutan = prioritas saat memilih model terbaik
+    tangga:
+      share: 0.50
+      levels:
+        # rise: rentang tinggi anak tangga (m) -> tiap level juga melatih rentang di bawahnya
+        # tread: lebar injakan (m) | n_steps: jumlah anak tangga | v_range: kecepatan yang diperintahkan (m/s)
+        - {name: tangga-3cm,  rise: [0.01, 0.03], tread: [0.39, 0.60], n_steps: [1, 1], v_range: [0.3, 0.5]}
+        - {name: tangga-6cm,  rise: [0.03, 0.06], tread: [0.39, 0.60], n_steps: [1, 2], v_range: [0.3, 0.5]}
+        - {name: tangga-9cm,  rise: [0.06, 0.09], tread: [0.39, 0.60], n_steps: [1, 3], v_range: [0.3, 0.5]}
+        - {name: tangga-12cm, rise: [0.09, 0.12], tread: [0.39, 0.60], n_steps: [1, 3], v_range: [0.3, 0.5]}
+        - {name: tangga-15cm, rise: [0.12, 0.15], tread: [0.39, 0.60], n_steps: [1, 3], v_range: [0.3, 0.5]}
+    tanjakan:
+      share: 0.25
+      min_episodes: 40
+      levels:
+        - {name: tanjakan-5,  slopes_deg: [5]}
+        - {name: tanjakan-10, slopes_deg: [5, 10]}
+        - {name: tanjakan-15, slopes_deg: [5, 10, 15]}
+        - {name: tanjakan-20, slopes_deg: [5, 10, 15, 20]}
+        - {name: tanjakan-25, slopes_deg: [5, 10, 15, 20, 25]}
+    datar:
+      share: 0.25
+      levels:
+        - {name: jalan-dorongan, p_stand: 0.3, v_fwd: 0.7, p_back: 0.25, v_back: 0.5, p_turn: 0.6, w_max: 1.0, push_min: 20, push_max: 80, p_push: 0.6}

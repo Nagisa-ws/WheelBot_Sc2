@@ -1,0 +1,11 @@
+# Diuji dengan Python 3.13 (Linux, CPU). Versi yang lebih baru umumnya juga jalan.
+mujoco>=3.3            # diuji 4.0.1
+gymnasium>=1.0
+stable-baselines3>=2.4
+torch>=2.3
+numpy
+pandas
+matplotlib
+pyyaml
+tensorboard            # opsional: melihat tb_logs
+drake>=1.40            # hanya untuk validation/ (Drake + Meshcat); Windows: pakai WSL2 atau Linux/macOS

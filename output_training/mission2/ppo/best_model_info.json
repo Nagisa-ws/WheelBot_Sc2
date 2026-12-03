@@ -1,0 +1,20 @@
+{
+ "levels": {
+  "tangga": {
+   "level": 1,
+   "name": "tangga-6cm",
+   "success_rate": 0.31
+  },
+  "tanjakan": {
+   "level": 3,
+   "name": "tanjakan-20",
+   "success_rate": 0.34
+  },
+  "datar": {
+   "level": 0,
+   "name": "jalan-dorongan",
+   "success_rate": 0.82
+  }
+ },
+ "timesteps": 3979296
+}

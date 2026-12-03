@@ -1,0 +1,7 @@
+jalur,level,nama,episode,langkah_mulai,langkah_akhir,sukses_200_ep_terakhir,jatuh_200_ep_terakhir
+jalan,0,seimbang,3887,344,519520,0.455,0.33
+jalan,1,maju-mundur,206,520136,622152,0.605,0.0
+jalan,2,belok,148,622992,696184,0.77,0.0
+jalan,3,dorongan-40N,74,695536,732696,0.973,0.027
+jalan,4,dorongan-80N,75,733600,769600,0.88,0.027
+jalan,5,dorongan-120N,2822,770040,2093512,0.845,0.12

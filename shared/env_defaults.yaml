@@ -1,0 +1,81 @@
+# Nilai bawaan kedua tahap. Tiap tahap menimpa sebagian lewat TahapN/configs/env_config.yaml.
+
+model:                       # massa disamakan dengan model supervisor ("model B": model A + 2 kg di atas)
+  mass:                      # kg; hapus/null -> pakai massa CAD di robot.xml
+    body: 4.34               # badan (body_upper + base_lower)
+    arm_with_motor: 3.04     # satu arm termasuk motor 1,86 kg
+    wheel: 3.50              # satu roda
+  payload:                   # baterai + elektronik yang belum ada di CAD
+    mass: 2.0                # kg
+    height: 0.85             # m di atas pivot arm  <-- GESER DI SINI bila hasil jauh dari hasil supervisor
+    x: 0.0                   # m ke depan dari pivot arm
+
+sim:
+  timestep: 0.002            # s, fisika MuJoCo (500 Hz)
+  control_hz: 50             # frekuensi policy
+  max_episode_s: 10.0
+
+motor:                       # DDT M1502E_111 (direct drive, tanpa gearbox) - dari datasheet
+  stall_torque: 10.0         # N m   (Stall Torque)
+  no_load_speed: 21.99       # rad/s (Unload Velocity 210 rpm): torsi maksimum = 0 pada kecepatan rotor-stator ini
+  # Kurva torsi-kecepatan seperti yang dipakai supervisor: |tau| <= stall * (1 - |w| / no_load_speed)
+  # (corner_speed = 0 -> torsi turun linear sejak diam; isi 10.62 untuk torsi penuh sampai 101 rpm).
+  corner_speed: 0.0          # rad/s
+  rated_torque: 2.0          # N m   (Rated Torque, kontinu; dipakai sebagai pembanding torsi RMS di evaluasi)
+  torque_constant: 1.30      # N m/A (untuk menampilkan perkiraan arus)
+  torque_speed_curve: true
+  latency_substeps: [0, 4]   # jeda aktuasi acak 0-8 ms (dalam langkah fisika)
+
+sensor_noise:                # simpangan baku derau sensor (training)
+  up_vector: 0.01            # IMU: arah gravitasi
+  gyro: 0.03                 # rad/s
+  arm_pos: 0.003             # rad (encoder arm)
+  arm_vel: 0.05              # rad/s
+  wheel_vel: 0.05            # rad/s (encoder motor)
+  yaw: 0.01                  # rad
+
+domain_randomization:
+  enabled: true
+  tyre_friction: [1.6, 1.6]   # koefisien gesek ban (supervisor: 1,6). Rentang [min, maks] -> diacak tiap episode
+  payload_height: null        # [min, maks] m: tinggi massa tambahan diacak (Tahap 1); null = tetap
+  body_mass_scale: [0.95, 1.05]
+  motor_gain: [0.92, 1.08]
+  joint_damping_scale: [0.5, 2.0]
+
+init:
+  arm_deg: 24.8              # sudut arm awal saat berdiri (arm menggantung: pivot A tepat di bawah poros roda)
+  arm_jitter_deg: 8.0
+
+push:
+  enabled: false
+  point_height: 0.45         # m di atas sumbu A (titik dorong pada badan)
+  duration: [0.10, 0.30]     # s
+  lateral_fraction: 0.15     # komponen samping maksimum relatif gaya utama
+
+reward:
+  w_upright: 1.0
+  w_still: 0.5               # hadiah kecepatan ~ v_ref saat tegak
+  sigma_v: 0.35              # m/s
+  pen_speed_err: 0.0         # penalti linear |v - v_ref| (dipakai Misi 2 dan 3)
+  w_heading: 0.2
+  pen_pitch_rate: 0.02
+  pen_arm: 0.05              # (arm - arm_netral)^2 saat tegak
+  pen_action: 0.01
+  pen_action_rate: 0.05
+  pen_over_rated: 0.05       # penalti torsi di atas rated: ((|tau| - rated) / (stall - rated))^2 (wakil panas motor)
+  pen_body_contact: 0.3      # badan/arm/motor menyentuh lantai saat seharusnya tegak
+  w_alive: 0.0
+  fall_penalty: 0.0
+  gate_tilt_deg: 20.0        # lebar gerbang "tegak" (gaussian)
+
+termination:
+  fall_tilt_deg: null        # null = tidak ada terminasi karena jatuh
+  y_limit: 1.0
+
+success:
+  window_s: 1.5              # jendela di akhir episode
+  tilt_deg: 6.0
+  speed: 0.30                # m/s
+
+scene:
+  n_stairs: 12

@@ -1,0 +1,42 @@
+# Mission 1 (PPO dari nol). Jalankan: python Mission1/train_mission1.py [--timesteps N]
+
+runtime:
+  torch_num_threads: 1
+  device: cpu
+  progress_print_interval_sec: 30
+
+run:
+  timesteps: 4_000_000         # anggaran penuh (ubah dengan --timesteps)
+  n_envs: 8
+  vec_env: subproc             # subproc | dummy
+  seed: 1
+  ckpt_freq: 500_000
+
+ppo:
+  n_steps: 512                 # x n_envs = 4096 sampel per pembaruan
+  batch_size: 512
+  n_epochs: 6
+  learning_rate: 0.0003
+  lr_schedule: constant
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.002
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  target_kl: 0.03
+  net_arch: [256, 128]         # sama di semua misi (syarat transfer bobot)
+  activation_fn: elu
+  log_std_init: -0.7           # simpangan baku aksi awal ~0.5 (x 10 N m)
+
+normalization:
+  norm_reward: true
+  clip_reward: 10.0
+
+transfer:
+  enabled: false
+
+curriculum:
+  enabled: true
+  window_episodes: 100
+  min_episodes: 60
