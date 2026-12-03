@@ -10,7 +10,7 @@ Training di **MuJoCo**, evaluasi interaktif di **Meshcat** (simulator **Drake**)
 | **Mission 2 – tangga** | jalan ke tangga, naik, berhenti, diam seimbang | PPO jalan (Mission 1) → **aturan dari persamaan τ_tahan** (+ koreksi PPO) → PPO seimbang (Mission 2) |
 
 ```
-script_murni/
+WheelBot_Sc2/
 ├── Mission1/              configs/ (env, ppo), envs/seimbang_jalan_env.py, train_mission1.py
 ├── Mission2/
 │   ├── configs/           env_config.yaml + ppo_config.yaml (bagian PPO), tangga.yaml (aturan memanjat, koreksi, batas teruji)
@@ -20,23 +20,28 @@ script_murni/
 │   ├── train_mission2.py  --bagian ppo | koreksi | semua
 │   └── uji_tangga.py      uji tangga banyak episode (tanpa browser)
 ├── shared/                model massa + scene MuJoCo, env dasar, observasi, persamaan titik berat, trainer PPO
-├── evaluasi/              eval_dorongan.py, eval_jalan.py (jalan + tanjakan), eval_tangga.py
+├── evaluasi/              eval_dorongan.py, eval_jalan.py (jalan + tanjakan), eval_tangga.py (Meshcat),
+│                          eval_mujoco.py (MuJoCo viewer, keempat jenis)
 ├── validation/            model Drake, kontrol Meshcat, cek model, cek_pose_memanjat.py
 ├── robot_model/           robot.xml + mesh (tidak diubah)
-├── eval.py                satu pintu evaluasi Meshcat
-└── run_all.py             semua training berurutan
-../output_training/        model (dari output_training.zip, atau hasil training)
-    mission1/best_model.zip                     PPO jalan/seimbang
-    mission2/ppo/best_model.zip                 PPO tanjakan + seimbang setelah naik anak tangga
-    mission2/koreksi/koreksi_gesek2.1.zip, ...2.0.zip   koreksi PPO per gesekan ban
+├── eval.py                satu pintu evaluasi (Meshcat, atau MuJoCo viewer dengan --mujoco)
+├── run_all.py             semua training berurutan
+└── output_training/       model terlatih (sudah ada di repo; ditimpa bila training dijalankan tanpa --out)
+    ├── mission1/best_model.zip                     PPO jalan/seimbang
+    ├── mission2/ppo/best_model.zip                 PPO tanjakan + seimbang setelah naik anak tangga
+    └── mission2/koreksi/koreksi_gesek2.1.zip, ...2.0.zip   koreksi PPO per gesekan ban
 ```
 
 ## Pasang
 
 ```bash
+git clone https://github.com/Nagisa-ws/WheelBot_Sc2.git
+cd WheelBot_Sc2
 pip install -r requirements.txt
-# ekstrak output_training.zip DI SAMPING folder script_murni (folder induk yang sama)
 ```
+
+Model terlatih sudah ada di `output_training/`, jadi evaluasi bisa langsung dijalankan. Semua perintah dijalankan dari
+folder `WheelBot_Sc2`.
 
 Drake tidak tersedia untuk Windows asli: jalankan evaluasi Meshcat di WSL2, Linux atau macOS. Training (MuJoCo) jalan
 di mana saja.
@@ -49,7 +54,7 @@ python Mission2/train_mission2.py                     # Mission 2: bagian ppo la
 python Mission2/train_mission2.py --bagian ppo        #   hanya PPO tanjakan/seimbang
 python Mission2/train_mission2.py --bagian koreksi    #   hanya koreksi tangga
 python run_all.py                                     # Mission 1 -> Mission 2 ppo -> Mission 2 koreksi
-python run_all.py --menit 30 90 60 --out ../output_coba     # batas waktu tiap bagian, keluaran ke folder lain
+python run_all.py --menit 30 90 60 --out output_coba        # batas waktu tiap bagian, keluaran ke folder lain
 ```
 
 Pilihan umum: `--timesteps N`, `--max-minutes M`, `--out FOLDER`, `--n-envs N`; Mission 1 dan bagian ppo juga
@@ -78,6 +83,18 @@ Buka alamat yang dicetak (biasanya `http://localhost:7000`) dan klik area 3D sup
   **auto** (robot jalan sendiri, naik, berhenti) atau **manual** (Anda mengemudi; begitu roda tertahan anak tangga
   aturan memanjat mengambil alih). **Tinggi yang diisi menjadi masukan pengendali** (d = √(2rh − h²)). Bila isian di
   luar rentang yang sudah diuji, terminal menampilkan **PERINGATAN** (`Mission2/configs/tangga.yaml → teruji`).
+
+### Evaluasi di MuJoCo viewer (simulator training)
+
+```bash
+python eval.py --mujoco                 # menu yang sama; macOS: mjpython eval.py --mujoco
+python eval.py tangga --mujoco          # isi jumlah, tinggi, injakan (Enter = 1, 15 cm, 55 cm), auto / manual
+```
+
+Di jendela viewer hanya tombol panah yang dipakai (atas/bawah = kecepatan, kiri/kanan = belok; huruf dan angka adalah
+tombol tampilan viewer). Perintah lain diketik di terminal: `w` `s` `a` `d` `x`, dorongan `dp 80` / `bl 80` / `ki 80` /
+`ka 80`, `r` ulang, `q` keluar. Di viewer MuJoCo tangga 13–15 cm naik seperti di tabel MuJoCo di bawah (di Meshcat
+belum). Butuh layar (tidak untuk server tanpa layar).
 
 ## Algoritma tangga (hasil CATATAN F10 + H3)
 
@@ -160,7 +177,7 @@ Gesekan 1,6: 9 cm 10/10, 12 cm 0/10.
 
 ## Yang diuji untuk paket ini
 
-Dari folder kosong (zip diekstrak): semua perintah training dijalankan dengan anggaran sangat kecil (hanya memastikan
+Dari folder kosong (paket diekstrak), lalu sekali lagi dari repo ini setelah di-push (`git clone`): semua perintah training dijalankan dengan anggaran sangat kecil (hanya memastikan
 tanpa galat — **bukan** training penuh), evaluasi `dorongan`, `jalan`, `tanjakan`, `tangga` dijalankan dalam mode
 `--batch` dan `--headless`, pertanyaan terminal (tangga dan tanjakan) diisi lewat masukan otomatis, dan
 `uji_tangga.py`. Tampilan 3D di browser **tidak** dilihat (tidak ada browser di lingkungan uji). Training penuh dengan
